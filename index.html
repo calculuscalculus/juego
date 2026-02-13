@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚁 HelicóptriGo Pro: Misión Vibrante</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #6366f1;
+      --secondary-color: #ec4899;
+      --accent-color: #f59e0b;
+      --accent-neon: #f59e0b;
+      --secondary-gold: #fbbf24;
+      --border-cyan: rgba(99, 102, 241, 0.3);
+      --primary-cyan: #818cf8;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --gradient-main: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.15) 0, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.15) 0, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .game-container {
+      max-width: 800px;
+      width: 100%;
+      background: var(--bg-card);
+      border-radius: 32px;
+      padding: 40px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .level-banner {
+      background: var(--gradient-main);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-family: 'Share Tech Mono', monospace;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .helico-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .helico-icon {
+      font-size: 32px;
+      color: var(--primary-color);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .game-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: 1px;
+      text-shadow: 0 0 20px rgba(79, 70, 229, 0.3);
+    }
+
+    .stats-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+      background: #0f172a;
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .fa-heart {
+      color: var(--secondary-color);
+    }
+
+    .fa-bolt {
+      color: var(--primary-color);
+    }
+
+    .fa-coins {
+      color: var(--accent-color);
+    }
+
+    .xp-bar-container {
+      background: #334155;
+      height: 10px;
+      width: 100px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gradient-main);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 10px rgba(79, 70, 229, 0.5);
+    }
+
+    .streak-badge {
+      position: absolute;
+      top: -10px;
+      right: 30px;
+      background: var(--accent-neon);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 14px;
+      display: none;
+      animation: pulseStreak 1s infinite alternate;
+      z-index: 10;
+    }
+
+    @keyframes pulseStreak {
+      from {
+        transform: scale(1) rotate(5deg);
+        box-shadow: 0 0 10px var(--accent-neon);
+      }
+
+      to {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 0 20px var(--accent-neon);
+      }
+    }
+
+    .mission-area {
+      background: #0f172a;
+      border-radius: 24px;
+      margin-bottom: 30px;
+      padding: 5px;
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-box {
+      padding: 10px 20px;
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      margin-top: 25px;
+      border: none;
+      box-shadow: none;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      line-height: 1.5;
+    }
+
+    .question-context {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 0 20px 10px;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .diagram-hint {
+      font-size: 14px;
+      color: var(--primary-color);
+      text-align: center;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    /* Timer */
+    .timer-container {
+      padding: 0 20px;
+      margin-bottom: 15px;
+    }
+
+    .timer-bar-bg {
+      background: #334155;
+      height: 8px;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.3s linear;
+    }
+
+    .timer-fill.warning {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #ef4444, #f87171);
+    }
+
+    .timer-text {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .help-btn {
+      background: rgba(79, 70, 229, 0.1);
+      border: 1px solid var(--primary-color);
+      color: var(--primary-color);
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 16px;
+      cursor: pointer;
+      margin: 10px auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+      width: 90%;
+      justify-content: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .help-btn:hover {
+      background: var(--primary-color);
+      color: white;
+      box-shadow: 0 0 15px rgba(79, 70, 229, 0.4);
+    }
+
+    /* Hologram Modal */
+    .hologram-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hologram-content {
+      background: #1e293b;
+      border: 2px solid var(--primary-color);
+      border-radius: 24px;
+      padding: 30px;
+      max-width: 800px;
+      width: 95%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      position: relative;
+      animation: holoIn 0.3s ease-out;
+      overflow-y: auto;
+      max-height: 90vh;
+      color: var(--text-main);
+    }
+
+    @keyframes holoIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .trig-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--text-main);
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .trig-table th,
+    .trig-table td {
+      border: 1px solid #334155;
+      padding: 15px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .trig-table th {
+      background: rgba(79, 70, 229, 0.2);
+      color: var(--secondary-color);
+      border-bottom: 2px solid var(--primary-color);
+    }
+
+    .formula-card {
+      background: #0f172a;
+      padding: 20px;
+      border-radius: 16px;
+      border-left: 4px solid var(--secondary-color);
+      border-top: 1px solid #334155;
+      border-right: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+    }
+
+    .formula-card h4 {
+      color: var(--secondary-gold);
+      margin-bottom: 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .formula-card p {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 18px;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .close-holo {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      color: var(--primary-cyan);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .diagram-container {
+      background: #0f172a;
+      border-radius: 24px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 600px;
+      border: 2px dashed #334155;
+      display: none;
+      justify-content: center;
+    }
+
+    .diagram-container.visible {
+      display: flex;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 25px;
+      padding: 0 20px 25px 20px;
+    }
+
+    .answer-btn {
+      background: #1e293b;
+      border: 2px solid #334155;
+      color: var(--text-main);
+      padding: 20px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: var(--primary-color);
+      background: #2a3850;
+      transform: translateY(-4px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .answer-btn.correct {
+      background: rgba(16, 185, 129, 0.2) !important;
+      color: #34d399 !important;
+      border-color: #10b981 !important;
+      animation: correctPulse 0.5s;
+    }
+
+    .answer-btn.wrong {
+      background: rgba(239, 68, 68, 0.2) !important;
+      color: #f87171 !important;
+      border-color: #ef4444 !important;
+      animation: wrongShake 0.4s;
+    }
+
+    @keyframes correctPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes wrongShake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-8px);
+      }
+
+      75% {
+        transform: translateX(8px);
+      }
+    }
+
+    .feedback {
+      margin-top: 25px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      min-height: 40px;
+      color: var(--secondary-color);
+      text-shadow: 0 0 10px rgba(236, 72, 153, 0.3);
+    }
+
+    .next-btn {
+      background: var(--gradient-main);
+      border: none;
+      color: white;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 18px;
+      border-radius: 18px;
+      width: 90%;
+      margin: 0 auto 25px auto;
+      display: block;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+    }
+
+    .next-btn:hover:not(:disabled) {
+      transform: scale(1.02);
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+    }
+
+    .next-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .shop-panel {
+      background: #0f172a;
+      border-radius: 24px;
+      padding: 25px;
+      margin-top: 35px;
+      border: 1px solid #334155;
+    }
+
+    .shop-title {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .shop-items {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .shop-btn {
+      background: #1e293b;
+      border: 2px solid #334155;
+      color: var(--text-main);
+      padding: 15px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .shop-btn:hover:not(:disabled) {
+      border-color: var(--accent-color);
+      background: #283650;
+      transform: translateY(-2px);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+    }
+
+    .shop-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .restart-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 77, 77, 0.5);
+      color: #ff4d4d;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    /* Welcome & Game Over Overlays */
+    .overlay-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      z-index: 2000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .overlay-card {
+      background: var(--bg-card);
+      border: 2px solid var(--primary-color);
+      border-radius: 32px;
+      padding: 50px 40px;
+      max-width: 550px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(99, 102, 241, 0.2);
+    }
+
+    .overlay-card h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay-card p {
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .overlay-card .start-btn {
+      background: var(--gradient-main);
+      border: none;
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 18px 40px;
+      border-radius: 50px;
+      cursor: pointer;
+      margin-top: 25px;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      box-shadow: 0 4px 20px rgba(79, 70, 229, 0.5);
+    }
+
+    .overlay-card .start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 30px rgba(79, 70, 229, 0.7);
+    }
+
+    .stat-result {
+      display: inline-block;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin: 6px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .stat-result .val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+
+    .stat-result .lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .game-container {
+        padding: 15px;
+      }
+
+      .game-title {
+        font-size: 18px;
+      }
+
+      .shop-items {
+        grid-template-columns: 1fr;
+      }
+
+      .formula-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .overlay-card {
+        padding: 30px 20px;
+      }
+
+      .overlay-card h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Welcome Screen -->
+  <div class="overlay-screen" id="welcomeScreen">
+    <div class="overlay-card">
+      <div style="font-size: 60px; margin-bottom: 15px;">🚁</div>
+      <h1>HelicóptriGo Pro</h1>
+      <p style="font-size: 16px; color: var(--text-main); margin-bottom: 15px;">¡Misión de Trigonometría!</p>
+      <p>Resuelve problemas trigonométricos para pilotar tu helicóptero a través de 3 niveles de dificultad.</p>
+      <p>🎯 6 misiones por nivel &nbsp; ❤️ 3 vidas &nbsp; ⏱️ Tiempo limitado</p>
+      <div
+        style="background: #0f172a; border-radius: 16px; padding: 15px; margin: 20px 0; border: 1px solid #334155; text-align: left; font-size: 13px; color: var(--text-muted);">
+        <p><strong style="color: var(--primary-color);">Nivel 1 — Explorador:</strong> Ángulos básicos y triángulos
+          simples</p>
+        <p style="margin-top: 6px;"><strong style="color: var(--accent-color);">Nivel 2 — Navegante:</strong> Todos los
+          cuadrantes y aplicaciones</p>
+        <p style="margin-top: 6px;"><strong style="color: var(--secondary-color);">Nivel 3 — Comandante:</strong>
+          Identidades y problemas avanzados</p>
+      </div>
+      <button class="start-btn" onclick="startGame()">🚀 Iniciar Misión</button>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div class="overlay-screen hidden" id="gameOverScreen">
+    <div class="overlay-card">
+      <div style="font-size: 60px; margin-bottom: 15px;">💥</div>
+      <h1>Misión Fallida</h1>
+      <p style="font-size: 15px; margin-bottom: 20px;">Tu helicóptero se quedó sin energía. ¡Pero todo piloto aprende de
+        sus errores!</p>
+      <div id="finalStats"></div>
+      <button class="start-btn" onclick="location.reload()">🔄 Reintentar Misión</button>
+    </div>
+  </div>
+
+  <!-- Victory Screen -->
+  <div class="overlay-screen hidden" id="victoryScreen">
+    <div class="overlay-card">
+      <div style="font-size: 60px; margin-bottom: 15px;">🏆</div>
+      <h1>¡Misión Cumplida!</h1>
+      <p style="font-size: 15px; margin-bottom: 20px;">¡Eres un verdadero Comandante Trigonométrico! Has dominado los 3
+        niveles.</p>
+      <div id="victoryStats"></div>
+      <button class="start-btn" onclick="location.reload()">🔄 Nueva Misión</button>
+    </div>
+  </div>
+
+  <div class="game-container hidden" id="gameContainer">
+    <div class="streak-badge" id="streakBadge">🔥 STREAK x2</div>
+    <div class="level-banner" id="topLevelDisplay">NIVEL 1</div>
+    <div class="helico-header">
+      <i class="fas fa-helicopter helico-icon"></i>
+      <span class="game-title">HELICOPTRIGO PRO</span>
+      <i class="fas fa-satellite-dish helico-icon" style="color: var(--secondary-color); animation-delay: 1.5s;"></i>
+    </div>
+    <div class="stats-panel">
+      <div class="stat-item"><i class="fas fa-heart"></i> <span id="livesDisplay">3</span></div>
+      <div class="stat-item">
+        <i class="fas fa-bolt"></i>
+        <div class="xp-bar-container">
+          <div id="xpFill" class="xp-fill"></div>
+        </div>
+        <span id="levelDisplay" style="margin-left: 8px;">Lvl 1</span>
+      </div>
+      <div class="stat-item"><i class="fas fa-coins"></i> <span id="coinsDisplay">0</span></div>
+    </div>
+
+    <div class="mission-area">
+      <div class="question-box" id="questionText">CARGANDO MISIÓN...</div>
+      <div class="question-context" id="questionContext"></div>
+      <div class="diagram-hint" id="diagramHint">DATOS TÁCTICOS DISPONIBLES</div>
+      <div class="timer-container">
+        <div class="timer-bar-bg">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+        <div class="timer-text" id="timerText">⏱️ 30s</div>
+      </div>
+      <button class="help-btn" id="helpBtn"><i class="fas fa-microchip"></i> AYUDA HOLOGRÁFICA (REFERENCIA)</button>
+      <div class="diagram-container" id="diagramContainer">
+        <svg id="diagram" width="100%" height="300" viewBox="0 0 500 350"></svg>
+      </div>
+      <div class="options-grid" id="optionsContainer">
+        <button class="answer-btn" id="opt0">-</button>
+        <button class="answer-btn" id="opt1">-</button>
+        <button class="answer-btn" id="opt2">-</button>
+        <button class="answer-btn" id="opt3">-</button>
+      </div>
+      <div class="feedback" id="feedbackMsg">Listo para recibir coordenadas.</div>
+      <button class="next-btn" id="nextBtn" disabled>SIGUIENTE MISIÓN →</button>
+    </div>
+
+    <div class="shop-panel">
+      <div class="shop-title">HÉLICO-BOUTIQUE DE MEJORAS</div>
+      <div class="shop-items">
+        <button class="shop-btn" id="buyLifeBtn"><i class="fas fa-shield-alt"
+            style="font-size: 18px; color: #4CAF50;"></i> REPARAR (50🪙)</button>
+        <button class="shop-btn" id="buyXpBtn"><i class="fas fa-tachometer-alt"
+            style="font-size: 18px; color: #818cf8;"></i> TURBO XP (30🪙)</button>
+        <button class="shop-btn" id="mysteryBtn"><i class="fas fa-random" style="font-size: 18px; color: #ff00ea;"></i>
+          SORPRESA (40🪙)</button>
+      </div>
+    </div>
+    <div style="text-align: center;"><button class="restart-btn" id="restartBtn">REINICIAR SISTEMAS</button></div>
+  </div>
+
+  <!-- Holographic Help Modal -->
+  <div class="hologram-overlay" id="hologramOverlay">
+    <div class="hologram-content">
+      <span class="close-holo" id="closeHolo">&times;</span>
+      <h2
+        style="color: var(--secondary-gold); text-align: center; margin-bottom: 10px; font-family: 'Share Tech Mono'; letter-spacing: 3px;">
+        REFERENCIA TRIGONOMÉTRICA</h2>
+      <table class="trig-table">
+        <thead>
+          <tr>
+            <th>Ángulo (θ)</th>
+            <th>0°</th>
+            <th>30°</th>
+            <th>45°</th>
+            <th>60°</th>
+            <th>90°</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>sin(θ)</strong></td>
+            <td>0</td>
+            <td>1/2</td>
+            <td>√2/2</td>
+            <td>√3/2</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td><strong>cos(θ)</strong></td>
+            <td>1</td>
+            <td>√3/2</td>
+            <td>√2/2</td>
+            <td>1/2</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>tan(θ)</strong></td>
+            <td>0</td>
+            <td>1/√3</td>
+            <td>1</td>
+            <td>√3</td>
+            <td>∞</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="formula-grid">
+        <div class="formula-card">
+          <h4>Funciones Básicas</h4>
+          <p>sin = Opuesto / Hipotenusa</p>
+          <p>cos = Adyacente / Hipotenusa</p>
+          <p>tan = Opuesto / Adyacente</p>
+        </div>
+        <div class="formula-card" style="border-left-color: var(--primary-cyan);">
+          <h4>Identidades Fundamentales</h4>
+          <p>sin²θ + cos²θ = 1</p>
+          <p>tan θ = sin θ / cos θ</p>
+          <p>sec²θ = 1 + tan²θ</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== HELICOPTRIGO PRO: GAME ENGINE ==========
+    let player = { lives: 3, xp: 0, coins: 0, level: 1, streak: 0, solvedInLevel: 0, maxStreak: 0, totalCorrect: 0, totalAnswered: 0 };
+    const QUESTIONS_PER_LEVEL = 6;
+    const MAX_LIVES = 5;
+    let gameOver = false, canAnswer = true, currentQuestion = null, correctAnswerStr = "";
+    let timerInterval = null, timeLeft = 30;
+
+    const livesEl = document.getElementById('livesDisplay');
+    const xpFillEl = document.getElementById('xpFill');
+    const levelEl = document.getElementById('levelDisplay');
+    const coinsEl = document.getElementById('coinsDisplay');
+    const questionEl = document.getElementById('questionText');
+    const questionCtx = document.getElementById('questionContext');
+    const diagramHint = document.getElementById('diagramHint');
+    const diagramSVG = document.getElementById('diagram');
+    const diagramContainer = document.getElementById('diagramContainer');
+    const helpBtn = document.getElementById('helpBtn');
+    const streakBadge = document.getElementById('streakBadge');
+    const hologramOverlay = document.getElementById('hologramOverlay');
+    const closeHolo = document.getElementById('closeHolo');
+    const timerFill = document.getElementById('timerFill');
+    const timerText = document.getElementById('timerText');
+    const optBtns = [document.getElementById('opt0'), document.getElementById('opt1'), document.getElementById('opt2'), document.getElementById('opt3')];
+    const feedbackEl = document.getElementById('feedbackMsg');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function startGame() {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('gameContainer').classList.remove('hidden');
+      updateStatsUI();
+      loadQuestion();
+    }
+
+    // ========== DRAWING ==========
+    function clearDiagram() { diagramSVG.innerHTML = ''; }
+
+    function drawUnitCircle(angle) {
+      clearDiagram(); diagramContainer.style.display = 'flex';
+      const cx = 250, cy = 175, r = 160;
+      const rad = (angle * Math.PI) / 180;
+      const px = cx + r * Math.cos(rad), py = cy - r * Math.sin(rad);
+      const arcR = 50;
+      const midAngle = rad / 2;
+      const labelR = arcR + 25;
+      const labelX = cx + labelR * Math.cos(midAngle);
+      const labelY = cy - labelR * Math.sin(midAngle) + 2;
+      const largeArcFlag = angle > 180 ? 1 : 0;
+      diagramSVG.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(99,102,241,0.05)" stroke="rgba(99,102,241,0.4)" stroke-width="2"/>
+        <line x1="50" y1="${cy}" x2="450" y2="${cy}" stroke="white" stroke-width="1" opacity="0.2"/>
+        <line x1="${cx}" y1="10" x2="${cx}" y2="340" stroke="white" stroke-width="1" opacity="0.2"/>
+        <line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#ffd700" stroke-width="4"/>
+        <circle cx="${px}" cy="${py}" r="10" fill="#ffd700" filter="drop-shadow(0 0 10px #ffd700)"/>
+        <path d="M ${cx + arcR} ${cy} A ${arcR} ${arcR} 0 ${largeArcFlag} 0 ${cx + arcR * Math.cos(rad)} ${cy - arcR * Math.sin(rad)}" fill="none" stroke="#ff00ea" stroke-width="5"/>
+        <text x="${labelX}" y="${labelY}" fill="#ff00ea" font-weight="900" font-size="24" font-family="'Share Tech Mono'" text-anchor="middle" alignment-baseline="middle">${angle}°</text>
+        <line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" stroke="#ff00ea" stroke-width="2" stroke-dasharray="8" opacity="0.6"/>
+        <line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" stroke="#818cf8" stroke-width="2" stroke-dasharray="8" opacity="0.6"/>
+      `;
+      diagramContainer.classList.add('visible');
+    }
+
+    function drawRightTriangle(a, b, c) {
+      clearDiagram(); diagramContainer.style.display = 'flex';
+      const scale = 320 / Math.max(a, b, c);
+      const triWidth = b * scale, triHeight = a * scale;
+      const x1 = 250 - (triWidth / 2) - 15, y1 = 175 + (triHeight / 2) - 10;
+      const x2 = x1 + triWidth, y2 = y1, x3 = x2, y3 = y1 - triHeight;
+      const angleRad = Math.atan(a / b), arcR = 50;
+      const arcEndX = x1 + arcR * Math.cos(angleRad), arcEndY = y1 - arcR * Math.sin(angleRad);
+      const midAngle = angleRad / 2, labelR = arcR + 22;
+      const labelX = x1 + labelR * Math.cos(midAngle), labelY = y1 - labelR * Math.sin(midAngle);
+      const deg = -angleRad * 180 / Math.PI;
+      const midHypX = (x1 + x2) / 2 - 30, midHypY = (y1 + y3) / 2 - 25;
+      const rotCx = (x1 + x2) / 2, rotCy = (y1 + y3) / 2;
+      diagramSVG.innerHTML = `
+        <polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="rgba(99,102,241,0.1)" stroke="#818cf8" stroke-width="5"/>
+        <rect x="${x2 - 25}" y="${y2 - 25}" width="25" height="25" fill="none" stroke="white" stroke-width="2"/>
+        <text x="${(x1 + x2) / 2}" y="${y1 + 45}" fill="#818cf8" text-anchor="middle" font-size="22" font-weight="bold" font-family="'Share Tech Mono'">CA=${b}</text>
+        <text x="${x2 + 15}" y="${(y1 + y3) / 2}" fill="#818cf8" font-size="22" font-weight="bold" font-family="'Share Tech Mono'" alignment-baseline="middle">CO=${a}</text>
+        <text x="${midHypX}" y="${midHypY}" fill="#ffd700" font-weight="bold" font-size="24" font-family="'Share Tech Mono'" transform="rotate(${deg}, ${rotCx}, ${rotCy})">H = ${c}</text>
+        <path d="M ${x1 + arcR} ${y1} A ${arcR} ${arcR} 0 0 0 ${arcEndX} ${arcEndY}" fill="none" stroke="#ff00ea" stroke-width="4"/>
+        <text x="${labelX}" y="${labelY}" fill="#ff00ea" font-weight="900" font-size="24" text-anchor="middle" alignment-baseline="middle">θ</text>
+      `;
+      diagramContainer.classList.add('visible');
+    }
+
+    // ========== TIMER ==========
+    function startTimer() {
+      const maxTime = player.level === 1 ? 30 : player.level === 2 ? 25 : 20;
+      timeLeft = maxTime;
+      updateTimerUI(maxTime);
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI(maxTime);
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          if (canAnswer) { timeUp(); }
+        }
+      }, 1000);
+    }
+    function updateTimerUI(maxTime) {
+      const pct = (timeLeft / maxTime) * 100;
+      timerFill.style.width = pct + '%';
+      timerFill.className = 'timer-fill' + (pct <= 25 ? ' danger' : pct <= 50 ? ' warning' : '');
+      timerText.textContent = `⏱️ ${timeLeft}s`;
+    }
+    function timeUp() {
+      canAnswer = false;
+      player.streak = 0; player.lives--; player.totalAnswered++;
+      optBtns.forEach(btn => { if (btn.textContent === correctAnswerStr) btn.classList.add('correct'); btn.disabled = true; });
+      feedbackEl.innerHTML = `⏰ ¡Se acabó el tiempo! La respuesta era <strong>${correctAnswerStr}</strong>`;
+      updateStatsUI();
+      if (player.lives <= 0) { endGame(); } else { nextBtn.disabled = false; }
+    }
+
+    // ========== STATS ==========
+    function updateStatsUI() {
+      livesEl.textContent = player.lives;
+      let progressPercent = (player.solvedInLevel / QUESTIONS_PER_LEVEL) * 100;
+      xpFillEl.style.width = progressPercent + '%';
+      const levelNames = ["EXPLORADOR", "NAVEGANTE", "COMANDANTE"];
+      const currentName = levelNames[player.level - 1] || "MAESTRO";
+      document.getElementById('topLevelDisplay').textContent = `NIVEL ${player.level}: ${currentName}`;
+      levelEl.textContent = `Nivel ${player.level}`;
+      coinsEl.textContent = player.coins;
+      diagramHint.textContent = `PROGRESO: ${currentName} (${player.solvedInLevel}/${QUESTIONS_PER_LEVEL})`;
+      if (player.streak >= 2) { streakBadge.style.display = 'block'; streakBadge.textContent = `🔥 RACHA x${player.streak}`; }
+      else { streakBadge.style.display = 'none'; }
+      document.getElementById('buyLifeBtn').disabled = (player.coins < 50 || player.lives >= MAX_LIVES || gameOver);
+      document.getElementById('buyXpBtn').disabled = (player.coins < 30 || gameOver);
+      document.getElementById('mysteryBtn').disabled = (player.coins < 40 || gameOver);
+    }
+
+    // ========== QUESTION GENERATION ==========
+    const correctMsgs = ["¡Excelente, piloto! 🎯", "¡Perfecto! Coordenadas confirmadas 🛰️", "¡Genial! Estás volando alto ✈️", "¡Así se hace! Rumbo correcto 🧭", "¡Increíble precisión! 💫"];
+    const wrongMsgs = ["No te preocupes, ¡sigue intentando! 💪", "Casi... ¡la próxima será! 🔄", "Error de cálculo, pero aprendes de cada intento 📚", "¡Ánimo! Los mejores pilotos también fallan 🚁"];
+
+    function generateQuestion() {
+      const levels = {
+        1: {
+          angles: [0, 30, 45, 60, 90],
+          triples: [[3, 4, 5], [5, 12, 13], [6, 8, 10]],
+          types: ['sin_basic', 'cos_basic', 'triangle', 'identify'],
+        },
+        2: {
+          angles: [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360],
+          triples: [[5, 12, 13], [8, 15, 17]],
+          types: ['sin_ctx', 'cos_ctx', 'tan_ctx', 'triangle_ctx', 'sign'],
+        },
+        3: {
+          angles: [30, 45, 60, 120, 135, 150, 210, 225, 240, 300, 315, 330],
+          triples: [[8, 15, 17], [7, 24, 25], [9, 40, 41]],
+          types: ['identity', 'inverse', 'application', 'tan_advanced', 'triangle_ctx'],
+        }
+      };
+      const values = {
+        'sin': { 0: "0", 30: "1/2", 45: "√2/2", 60: "√3/2", 90: "1", 120: "√3/2", 135: "√2/2", 150: "1/2", 180: "0", 210: "-1/2", 225: "-√2/2", 240: "-√3/2", 270: "-1", 300: "-√3/2", 315: "-√2/2", 330: "-1/2", 360: "0" },
+        'cos': { 0: "1", 30: "√3/2", 45: "√2/2", 60: "1/2", 90: "0", 120: "-1/2", 135: "-√2/2", 150: "-√3/2", 180: "-1", 210: "-√3/2", 225: "-√2/2", 240: "-1/2", 270: "0", 300: "1/2", 315: "√2/2", 330: "√3/2", 360: "1" },
+        'tan': { 0: "0", 30: "1/√3", 45: "1", 60: "√3", 90: "∞", 120: "-√3", 135: "-1", 150: "-1/√3", 180: "0", 210: "1/√3", 225: "1", 240: "√3", 270: "∞", 300: "-√3", 315: "-1", 330: "-1/√3", 360: "0" }
+      };
+      const currLevelData = levels[player.level] || levels[3];
+      const type = currLevelData.types[Math.floor(Math.random() * currLevelData.types.length)];
+      const commonVals = ["0", "1", "-1", "1/2", "-1/2", "√3/2", "-√3/2", "√2/2", "-√2/2", "1/√3", "-1/√3", "√3", "-√3", "∞"];
+
+      function makeOpts(ans, pool) {
+        const f = pool.filter(v => v !== ans);
+        return shuffle([...new Set([ans, ...f])].slice(0, 4));
+      }
+
+      // ---- LEVEL 1 ----
+      if (type === 'sin_basic' || type === 'cos_basic') {
+        const fn = type === 'sin_basic' ? 'sin' : 'cos';
+        const angle = pick(currLevelData.angles);
+        const ans = values[fn][angle];
+        return { q: `¿Cuánto vale ${fn}(${angle}°)?`, ctx: "Consulta tu tabla de ángulos notables si necesitas ayuda.", a: ans, opts: makeOpts(ans, commonVals), draw: () => drawUnitCircle(angle), hint: "Ángulos notables" };
+      }
+      if (type === 'identify') {
+        const [a, b, c] = pick(currLevelData.triples);
+        const fn = pick(['sin', 'cos', 'tan']);
+        const ansMap = { sin: `${a}/${c}`, cos: `${b}/${c}`, tan: `${a}/${b}` };
+        const nameMap = { sin: 'seno', cos: 'coseno', tan: 'tangente' };
+        const ans = ansMap[fn];
+        const distractors = [`${b}/${c}`, `${a}/${b}`, `${c}/${a}`, `${b}/${a}`, `${c}/${b}`, "1/2", "3/5"];
+        return { q: `En un triángulo rectángulo con CO=${a}, CA=${b} y H=${c}, ¿cuál es el ${nameMap[fn]} del ángulo θ?`, ctx: "Recuerda: sin=CO/H, cos=CA/H, tan=CO/CA", a: ans, opts: makeOpts(ans, distractors), draw: () => drawRightTriangle(a, b, c), hint: "Razones trigonométricas" };
+      }
+      // ---- LEVEL 2 ----
+      if (type === 'sin_ctx' || type === 'cos_ctx' || type === 'tan_ctx') {
+        const fn = type.split('_')[0];
+        const angle = pick(currLevelData.angles);
+        const ans = values[fn][angle];
+        const scenarios = [
+          `Un dron se eleva formando un ángulo de ${angle}° con el suelo. ¿Cuánto vale ${fn}(${angle}°)?`,
+          `Para calcular la trayectoria de un satélite a ${angle}° necesitas saber: ${fn}(${angle}°) = ?`,
+          `El radar detecta un objeto a ${angle}°. Calcula ${fn}(${angle}°).`
+        ];
+        return { q: pick(scenarios), ctx: angle > 90 ? "Recuerda los signos en cada cuadrante." : "Usa la tabla de valores notables.", a: ans, opts: makeOpts(ans, commonVals), draw: () => drawUnitCircle(angle), hint: `${fn}(${angle}°)` };
+      }
+      if (type === 'sign') {
+        const fn = pick(['sin', 'cos', 'tan']);
+        const angle = pick(currLevelData.angles.filter(a => a > 90 && a < 360 && a !== 270));
+        const val = values[fn][angle];
+        const isPos = !val.startsWith('-') && val !== '0';
+        const ans = isPos ? 'Positivo' : (val === '0' || val === '∞' ? 'Cero / Indefinido' : 'Negativo');
+        return { q: `¿${fn}(${angle}°) es positivo, negativo, o cero?`, ctx: "Piensa en qué cuadrante se encuentra el ángulo.", a: ans, opts: shuffle(['Positivo', 'Negativo', 'Cero / Indefinido', (isPos ? 'Negativo' : 'Positivo')]), draw: () => drawUnitCircle(angle), hint: "Signos por cuadrante" };
+      }
+      if (type === 'triangle_ctx' || type === 'triangle') {
+        const [a, b, c] = pick(currLevelData.triples);
+        const fn = pick(['sin', 'cos', 'tan']);
+        const ansMap = { sin: `${a}/${c}`, cos: `${b}/${c}`, tan: `${a}/${b}` };
+        const nameMap = { sin: 'seno', cos: 'coseno', tan: 'tangente' };
+        const ans = ansMap[fn];
+        const distractors = [`${b}/${c}`, `${a}/${b}`, `${c}/${a}`, `${b}/${a}`, `${c}/${b}`, "1/2", "3/5", "7/25", "24/25"];
+        const scenarios = [
+          `Un poste de ${a}m proyecta una sombra de ${b}m. La escalera que lo une mide ${c}m. ¿Cuánto vale ${nameMap[fn]}(θ)?`,
+          `Un dron está a ${a}m de altura y a ${b}m de distancia horizontal. El cable mide ${c}m. Halla ${nameMap[fn]}(θ).`
+        ];
+        return { q: player.level >= 2 ? pick(scenarios) : `CO=${a}, CA=${b}, H=${c}. ¿${nameMap[fn]}(θ)?`, ctx: "Identifica los lados respecto al ángulo θ.", a: ans, opts: makeOpts(ans, distractors), draw: () => drawRightTriangle(a, b, c), hint: "Triángulo rectángulo" };
+      }
+      // ---- LEVEL 3 ----
+      if (type === 'identity') {
+        const angle = pick([30, 45, 60]);
+        const sinV = { 30: '1/2', 45: '√2/2', 60: '√3/2' };
+        const cosV = { 30: '√3/2', 45: '√2/2', 60: '1/2' };
+        const roll = Math.random();
+        if (roll < 0.5) {
+          return { q: `Si sin(${angle}°) = ${sinV[angle]}, ¿cuánto vale sin²(${angle}°) + cos²(${angle}°)?`, ctx: "Recuerda la identidad pitagórica fundamental.", a: '1', opts: shuffle(['1', '0', '1/2', '2']), draw: () => drawUnitCircle(angle), hint: "Identidad pitagórica" };
+        } else {
+          const ans = cosV[angle];
+          return { q: `Sabiendo que sin²θ + cos²θ = 1 y que sin(${angle}°) = ${sinV[angle]}, ¿cuánto vale cos(${angle}°)?`, ctx: "Despeja cos(θ) de la identidad pitagórica.", a: ans, opts: makeOpts(ans, commonVals), draw: () => drawUnitCircle(angle), hint: "Identidad pitagórica" };
+        }
+      }
+      if (type === 'inverse') {
+        const angle = pick([30, 45, 60]);
+        const fn = pick(['sin', 'cos']);
+        const ans = `${angle}°`;
+        const v = values[fn][angle];
+        return { q: `Si ${fn}(θ) = ${v}, ¿cuánto vale θ? (0° ≤ θ ≤ 90°)`, ctx: "Busca en la tabla qué ángulo produce ese valor.", a: ans, opts: shuffle([`${angle}°`, '30°', '45°', '60°'].filter((v, i, a) => a.indexOf(v) === i).concat(['90°']).slice(0, 4)), draw: () => drawUnitCircle(angle), hint: "Función inversa" };
+      }
+      if (type === 'application') {
+        const scenarios = [
+          { q: 'Desde la cima de un faro de 20m se observa un barco con un ángulo de depresión de 30°. ¿Cuánto vale tan(30°)?', a: '1/√3', ctx: 'El ángulo de depresión forma un triángulo rectángulo con el faro.' },
+          { q: 'Una rampa sube formando 45° con el piso. Si la rampa mide 10m, ¿cuánto vale sin(45°)?', a: '√2/2', ctx: 'Sin(θ) = altura / longitud de rampa.' },
+          { q: 'Un avión sube con ángulo de elevación de 60°. ¿Cuánto vale cos(60°)?', a: '1/2', ctx: 'Cos(θ) relaciona la distancia horizontal con la trayectoria.' }
+        ];
+        const s = pick(scenarios);
+        const angle = s.q.includes('30°') ? 30 : s.q.includes('45°') ? 45 : 60;
+        return { q: s.q, ctx: s.ctx, a: s.a, opts: makeOpts(s.a, commonVals), draw: () => drawUnitCircle(angle), hint: "Problema de aplicación" };
+      }
+      if (type === 'tan_advanced') {
+        const angle = pick(currLevelData.angles);
+        const ans = values['tan'][angle];
+        return { q: `Calcula tan(${angle}°).`, ctx: "Recuerda: tan = sin/cos. Cuidado con los signos.", a: ans, opts: makeOpts(ans, commonVals), draw: () => drawUnitCircle(angle), hint: "Tangente avanzada" };
+      }
+      // Fallback
+      const angle = pick(currLevelData.angles);
+      const ans = values['sin'][angle];
+      return { q: `¿Cuánto vale sin(${angle}°)?`, ctx: "", a: ans, opts: makeOpts(ans, commonVals), draw: () => drawUnitCircle(angle), hint: "Seno" };
+    }
+
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+    // ========== GAME FLOW ==========
+    function loadQuestion() {
+      if (gameOver) return;
+      currentQuestion = generateQuestion();
+      questionEl.textContent = currentQuestion.q;
+      questionCtx.textContent = currentQuestion.ctx || '';
+      correctAnswerStr = currentQuestion.a;
+      currentQuestion.draw();
+      optBtns.forEach((btn, i) => { btn.textContent = currentQuestion.opts[i]; btn.className = 'answer-btn'; btn.disabled = false; });
+      feedbackEl.textContent = "Elige tu respuesta...";
+      nextBtn.disabled = true;
+      canAnswer = true;
+      startTimer();
+    }
+
+    function handleAnswer(idx) {
+      if (!canAnswer) return;
+      canAnswer = false;
+      clearInterval(timerInterval);
+      player.totalAnswered++;
+      const selected = optBtns[idx].textContent;
+      const isCorrect = selected === correctAnswerStr;
+
+      if (isCorrect) {
+        player.solvedInLevel++; player.streak++; player.totalCorrect++;
+        if (player.streak > player.maxStreak) player.maxStreak = player.streak;
+        const timeBonus = timeLeft >= 15 ? 3 : timeLeft >= 10 ? 2 : 0;
+        const streakBonus = player.streak >= 2 ? 5 : 0;
+        const xpGain = 10 + streakBonus + timeBonus;
+        player.xp += xpGain;
+        player.coins += 5 + Math.floor(streakBonus / 2) + timeBonus;
+        optBtns[idx].classList.add('correct');
+        feedbackEl.innerHTML = `${pick(correctMsgs)} +${xpGain} XP ${streakBonus > 0 ? '(RACHA x' + player.streak + ')' : ''} ${timeBonus > 0 ? '(⏱️+' + timeBonus + ')' : ''}`;
+
+        if (player.solvedInLevel >= QUESTIONS_PER_LEVEL) {
+          if (player.level < 3) {
+            player.level++; player.solvedInLevel = 0;
+            feedbackEl.innerHTML += `<br><span style="color:#ffd700">🚀 ¡ASCENSO! Nivel ${player.level} desbloqueado</span>`;
+          } else {
+            showVictory(); return;
+          }
+        }
+      } else {
+        player.streak = 0; player.lives--;
+        optBtns[idx].classList.add('wrong');
+        optBtns.forEach(btn => { if (btn.textContent === correctAnswerStr) btn.classList.add('correct'); });
+        feedbackEl.innerHTML = `${pick(wrongMsgs)}<br>Respuesta correcta: <strong>${correctAnswerStr}</strong>`;
+      }
+      optBtns.forEach(btn => btn.disabled = true);
+      updateStatsUI();
+      if (player.lives <= 0) { endGame(); } else { nextBtn.disabled = false; }
+    }
+
+    function endGame() {
+      gameOver = true; clearInterval(timerInterval);
+      const statsHTML = `
+        <div class="stat-result"><div class="val">${player.totalCorrect}</div><div class="lbl">Correctas</div></div>
+        <div class="stat-result"><div class="val">${player.totalAnswered}</div><div class="lbl">Total</div></div>
+        <div class="stat-result"><div class="val">${player.maxStreak}</div><div class="lbl">Racha Máx</div></div>
+        <div class="stat-result"><div class="val">${player.level}</div><div class="lbl">Nivel</div></div>
+      `;
+      document.getElementById('finalStats').innerHTML = statsHTML;
+      document.getElementById('gameOverScreen').classList.remove('hidden');
+    }
+    function showVictory() {
+      gameOver = true; clearInterval(timerInterval);
+      const statsHTML = `
+        <div class="stat-result"><div class="val">${player.totalCorrect}</div><div class="lbl">Correctas</div></div>
+        <div class="stat-result"><div class="val">${player.totalAnswered}</div><div class="lbl">Total</div></div>
+        <div class="stat-result"><div class="val">${player.maxStreak}</div><div class="lbl">Racha Máx</div></div>
+        <div class="stat-result"><div class="val">${player.coins}</div><div class="lbl">Monedas</div></div>
+      `;
+      document.getElementById('victoryStats').innerHTML = statsHTML;
+      document.getElementById('victoryScreen').classList.remove('hidden');
+    }
+
+    // ========== EVENTS ==========
+    helpBtn.onclick = () => hologramOverlay.style.display = 'flex';
+    closeHolo.onclick = () => hologramOverlay.style.display = 'none';
+    window.onclick = (e) => { if (e.target == hologramOverlay) hologramOverlay.style.display = 'none'; };
+    optBtns.forEach((btn, i) => btn.onclick = () => handleAnswer(i));
+    nextBtn.onclick = loadQuestion;
+    document.getElementById('restartBtn').onclick = () => location.reload();
+
+    // Shop
+    document.getElementById('buyLifeBtn').onclick = () => {
+      if (!gameOver && player.coins >= 50 && player.lives < MAX_LIVES) { player.coins -= 50; player.lives++; updateStatsUI(); feedbackEl.textContent = "🛡️ ¡Reparación completa! +1 vida"; }
+    };
+    document.getElementById('buyXpBtn').onclick = () => {
+      if (!gameOver && player.coins >= 30) { player.coins -= 30; player.xp += 25; updateStatsUI(); feedbackEl.textContent = "⚡ ¡Turbo XP activado! +25 XP"; }
+    };
+    document.getElementById('mysteryBtn').onclick = () => {
+      if (!gameOver && player.coins >= 40) {
+        player.coins -= 40;
+        const roll = Math.random();
+        if (roll < 0.3) { player.lives = Math.min(MAX_LIVES, player.lives + 1); feedbackEl.textContent = "🎁 ¡Sorpresa: +1 VIDA!"; }
+        else if (roll < 0.6) { player.xp += 50; feedbackEl.textContent = "🎁 ¡Sorpresa: +50 XP!"; }
+        else { player.coins += 60; feedbackEl.textContent = "🎁 ¡Sorpresa: +60 MONEDAS!"; }
+        updateStatsUI();
+      }
+    };
+  </script>
+</body>
+
+</html>
